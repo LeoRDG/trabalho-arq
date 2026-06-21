@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMD Ryzen Threadripper — Seminário de Arquitetura de Computadores</title>
+
+  <!-- Reveal.js CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css" />
+
+  <style>
+    :root {
+      --amd-red:    #ED1C24;
+      --amd-orange: #FF6B00;
+      --amd-dark:   #1a1a1a;
+      --amd-gray:   #2d2d2d;
+      --amd-light:  #f0f0f0;
+      --accent:     #FF6B00;
+    }
+
+    /* ── Global ──────────────────────────────────────────── */
+    .reveal {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 28px;
+    }
+    .reveal .slides section {
+      text-align: left;
+    }
+    .reveal h1, .reveal h2, .reveal h3 {
+      text-transform: none;
+      letter-spacing: -0.02em;
+    }
+
+    /* ── Title slide ─────────────────────────────────────── */
+    .title-slide {
+      background: linear-gradient(135deg, #0d0d0d 60%, #2a0a00 100%);
+      text-align: center !important;
+    }
+    .title-slide h1 {
+      font-size: 1.9em;
+      color: #fff;
+      margin-bottom: 0.1em;
+    }
+    .title-slide .subtitle {
+      font-size: 0.85em;
+      color: var(--amd-orange);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.8em;
+    }
+    .amd-logo {
+      font-size: 1.4em;
+      font-weight: 900;
+      color: var(--amd-red);
+      letter-spacing: -0.05em;
+    }
+    .title-meta {
+      font-size: 0.65em;
+      color: #aaa;
+      margin-top: 1.2em;
+    }
+
+    /* ── Section header ──────────────────────────────────── */
+    .section-header {
+      background: linear-gradient(90deg, var(--amd-red), var(--amd-orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 2em !important;
+      font-weight: 800;
+      text-align: center !important;
+    }
+
+    /* ── Cards / boxes ───────────────────────────────────── */
+    .card-grid {
+      display: grid;
+      gap: 0.4em;
+    }
+    .card-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .card-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .card {
+      background: var(--amd-gray);
+      border-left: 4px solid var(--amd-orange);
+      border-radius: 6px;
+      padding: 0.45em 0.7em;
+    }
+    .card h4 {
+      color: var(--amd-orange);
+      margin: 0 0 0.25em 0;
+      font-size: 0.72em;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .card p, .card li {
+      font-size: 0.62em;
+      color: #ddd;
+      margin: 0;
+      line-height: 1.45;
+    }
+    .card ul { padding-left: 1.1em; margin: 0; }
+
+    .card.red   { border-color: var(--amd-red); }
+    .card.red h4 { color: var(--amd-red); }
+    .card.green { border-color: #4CAF50; }
+    .card.green h4 { color: #81C784; }
+    .card.blue  { border-color: #42A5F5; }
+    .card.blue h4 { color: #90CAF9; }
+
+    /* ── Highlight box ───────────────────────────────────── */
+    .highlight-box {
+      background: rgba(255,107,0,0.12);
+      border: 1px solid var(--amd-orange);
+      border-radius: 8px;
+      padding: 0.4em 0.8em;
+      margin: 0.3em 0;
+    }
+    .highlight-box p {
+      font-size: 0.65em;
+      color: #eee;
+      margin: 0;
+    }
+    .highlight-box strong { color: var(--amd-orange); }
+
+    /* ── Comparison table ────────────────────────────────── */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.58em;
+    }
+    .compare-table th {
+      background: var(--amd-red);
+      color: #fff;
+      padding: 0.4em 0.5em;
+      text-align: center;
+    }
+    .compare-table td {
+      border-bottom: 1px solid #444;
+      padding: 0.35em 0.5em;
+      color: #ddd;
+      text-align: center;
+    }
+    .compare-table tr:nth-child(even) td { background: rgba(255,255,255,0.04); }
+    .compare-table .highlight-row td { color: var(--amd-orange); font-weight: 700; }
+    .compare-table td:first-child { text-align: left; font-weight: 600; }
+
+    /* ── Spec pills ──────────────────────────────────────── */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5em;
+    }
+    .spec-pill {
+      background: #111;
+      border: 1px solid #555;
+      border-radius: 8px;
+      padding: 0.5em 0.6em;
+      text-align: center;
+    }
+    .spec-pill .val {
+      font-size: 1.05em;
+      font-weight: 800;
+      color: var(--amd-orange);
+      display: block;
+    }
+    .spec-pill .lbl {
+      font-size: 0.6em;
+      color: #aaa;
+      display: block;
+      margin-top: 0.1em;
+    }
+
+    /* ── Timeline ────────────────────────────────────────── */
+    .timeline {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0.9em;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(var(--amd-red), var(--amd-orange));
+    }
+    .timeline li {
+      position: relative;
+      padding: 0.2em 0 0.2em 2.5em;
+      font-size: 0.62em;
+      color: #ddd;
+    }
+    .timeline li::before {
+      content: '';
+      position: absolute;
+      left: 0.55em;
+      top: 0.6em;
+      width: 0.7em;
+      height: 0.7em;
+      border-radius: 50%;
+      background: var(--amd-orange);
+    }
+    .timeline li strong { color: var(--amd-orange); }
+
+    /* ── Diagram boxes ───────────────────────────────────── */
+    .arch-diagram {
+      font-size: 0.54em;
+      font-family: 'Courier New', monospace;
+      background: #111;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 0.8em 1.2em;
+      color: #ccc;
+      line-height: 1.7;
+    }
+    .arch-diagram .die-ccd  { color: #90CAF9; }
+    .arch-diagram .die-iod  { color: var(--amd-orange); }
+    .arch-diagram .die-mem  { color: #81C784; }
+    .arch-diagram .die-bus  { color: #CE93D8; }
+
+    /* ── Footnote / source line ──────────────────────────── */
+    .slide-source {
+      font-size: 0.40em;
+      color: #666;
+      margin-top: 0.8em;
+    }
+
+    /* ── Utility ─────────────────────────────────────────── */
+    .reveal h2 { font-size: 1.1em; color: #fff; margin-bottom: 0.35em; }
+    .reveal h3 { font-size: 0.82em; color: var(--amd-orange); margin-bottom: 0.25em; }
+    .orange { color: var(--amd-orange); }
+    .red    { color: var(--amd-red); }
+    .muted  { color: #aaa; }
+    .center { text-align: center; }
+    .small  { font-size: 0.72em; }
+  </style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 1 — Capa
+════════════════════════════════════════════════════════ -->
+<section class="title-slide" data-background-gradient="radial-gradient(ellipse at top, #2a0800 0%, #0d0d0d 70%)">
+  <div class="amd-logo">AMD</div>
+  <h1>Ryzen Threadripper</h1>
+  <div class="subtitle">Multiprocessamento em Workstations</div>
+  <hr style="border-color:#444; margin: 0.8em auto; width:60%;">
+  <div class="title-meta">
+    Arquitetura de Computadores — Seminário<br/>
+    ADS — 2025/2026
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 2 — O que é o Threadripper?
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>O que é o AMD Ryzen Threadripper?</h2>
+
+  <div class="card-grid cols-2">
+    <div class="card">
+      <h4>Definição</h4>
+      <p>
+        Linha de processadores de <strong style="color:#FF6B00">alto desempenho para workstations</strong>
+        da AMD, lançada em 2017. Projetado especialmente para tarefas que exigem
+        muitos núcleos trabalhando em paralelo ao mesmo tempo.
+      </p>
+    </div>
+    <div class="card">
+      <h4>Onde se encaixa?</h4>
+      <p>
+        Fica entre o Ryzen convencional (para desktops) e o EPYC (para servidores).
+        Oferece o maior número de núcleos de qualquer processador de mesa,
+        com suporte completo a sistemas operacionais de uso geral.
+      </p>
+    </div>
+  </div>
+
+  <div style="margin-top:0.7em;">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Linha</th>
+          <th>Mercado-alvo</th>
+          <th>Núcleos (máx.)</th>
+          <th>Canais de memória</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ryzen 9</td>
+          <td>Desktop / Gamer</td>
+          <td>16</td>
+          <td>2 canais DDR5</td>
+        </tr>
+        <tr class="highlight-row">
+          <td>Threadripper PRO</td>
+          <td>Workstation profissional</td>
+          <td><strong>96</strong></td>
+          <td>8 canais DDR5</td>
+        </tr>
+        <tr>
+          <td>EPYC</td>
+          <td>Servidor / Datacenter</td>
+          <td>192</td>
+          <td>12 canais DDR5</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="slide-source">Fonte: AMD — Product Specifications; Tom's Hardware (2023)</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 3 — Evolução da Família
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>A Família Threadripper — Gerações</h2>
+
+  <ul class="timeline">
+    <li>
+      <strong>2017 — 1ª Geração (Zen / 14nm)</strong>
+      — Socket TR4. Flagship: <em>1950X</em> com 16 núcleos / 32 threads, 64 MB L3.
+      Primeiro processador de mesa a reunir múltiplos dies numa única embalagem.
+    </li>
+    <li>
+      <strong>2018 — 2ª Geração (Zen+ / 12nm)</strong>
+      — Socket TR4. Flagship: <em>2990WX</em> com <strong>32 núcleos / 64 threads</strong>.
+      Primeiro processador desktop de 32 núcleos do mundo.
+    </li>
+    <li>
+      <strong>2019 — 3ª Geração (Zen 2 / 7nm)</strong>
+      — Socket sTRX4. Flagship: <em>3990X</em> com <strong>64 núcleos / 128 threads</strong>, 256 MB L3.
+      Adota a arquitetura de chiplets com IOD dedicado.
+    </li>
+    <li>
+      <strong>2022 — Threadripper PRO 5000WX (Zen 3 / 7nm)</strong>
+      — Socket sWRX8. Flagship: <em>5995WX</em> com 64 núcleos, 8 canais de memória, 128 pistas PCIe 4.0.
+    </li>
+    <li>
+      <strong>2023 — 7ª Geração / PRO 7000WX (Zen 4 / 5nm)</strong>
+      — Socket sTR5. Flagship PRO: <em>7995WX</em> com <strong>96 núcleos / 192 threads</strong>,
+      384 MB L3, PCIe 5.0, DDR5 8 canais.
+    </li>
+  </ul>
+
+  <div class="highlight-box" style="margin-top:0.7em;">
+    <p>
+      Em 6 anos, o Threadripper passou de <strong>16 para 96 núcleos</strong> — um aumento de 6×
+      impulsionado pela evolução da litografia (14nm → 5nm) e pela arquitetura de chiplets.
+    </p>
+  </div>
+  <p class="slide-source">Fonte: Wikipedia — Ryzen Threadripper; AMD ARK</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 4 — Arquitetura de Chiplets
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>Arquitetura de Chiplets</h2>
+  <h3>Como o processador é fisicamente construído</h3>
+
+  <div class="card-grid cols-2" style="margin-bottom:0.6em;">
+    <div class="card blue">
+      <h4>CCD — Core Chiplet Die</h4>
+      <ul>
+        <li>Contém os <strong>núcleos de processamento</strong> (CPU cores)</li>
+        <li>No Zen 4: cada CCD tem 8 núcleos + 32 MB de cache L3</li>
+        <li>O 7995WX empilha <strong>12 CCDs</strong> = 96 núcleos</li>
+        <li>Fabricado no nó mais avançado (5nm) para máxima eficiência</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>IOD — I/O Die</h4>
+      <ul>
+        <li>Centraliza todo o <strong>controle de memória e E/S</strong></li>
+        <li>Contém os controladores de memória DDR5 (8 canais)</li>
+        <li>Gerencia as pistas PCIe 5.0 (até 128 pistas)</li>
+        <li>Conecta todos os CCDs via <strong>Infinity Fabric</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="highlight-box" style="margin-bottom:0.5em;">
+    <p>
+      O IOD concentra os <strong>controladores de memória</strong> e os barramentos —
+      é o hub central que permite a todos os CCDs acessarem a RAM e o PCIe.
+      Cada CCD carrega seu próprio datapath completo: registradores, ULA e unidade de controle.
+    </p>
+  </div>
+
+  <div class="arch-diagram">
+    <div class="center" style="margin-bottom:0.3em; color:#aaa;">— Threadripper PRO 7995WX (96 núcleos) —</div>
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.4em; margin-bottom:0.4em;">
+      <div class="die-ccd" style="border:1px solid #42A5F5; border-radius:4px; padding:0.3em; text-align:center;">CCD (8c)</div>
+      <div class="die-ccd" style="border:1px solid #42A5F5; border-radius:4px; padding:0.3em; text-align:center;">CCD (8c)</div>
+      <div class="die-ccd" style="border:1px solid #42A5F5; border-radius:4px; padding:0.3em; text-align:center;">CCD (8c)</div>
+      <div class="die-ccd" style="border:1px solid #42A5F5; border-radius:4px; padding:0.3em; text-align:center;">CCD (8c)</div>
+    </div>
+    <div style="text-align:center; font-size:0.9em; color:#777;">↕ Infinity Fabric ↕</div>
+    <div style="display:grid; grid-template-columns:1fr 2fr 1fr; gap:0.4em; margin:0.3em 0;">
+      <div class="die-ccd" style="border:1px solid #42A5F5; border-radius:4px; padding:0.3em; text-align:center;">... +8 CCDs</div>
+      <div class="die-iod" style="border:1px solid #FF6B00; border-radius:4px; padding:0.4em; text-align:center; font-weight:bold;">IOD<br/><span style="font-size:0.8em; color:#ccc;">Memória · PCIe · E/S</span></div>
+      <div class="die-mem" style="border:1px solid #4CAF50; border-radius:4px; padding:0.3em; text-align:center;">DDR5<br/>8 canais</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 5 — Infinity Fabric
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>Infinity Fabric</h2>
+  <h3>A interconexão entre os chiplets</h3>
+
+  <div class="card-grid cols-2">
+    <div class="card">
+      <h4>O que é</h4>
+      <p>
+        Barramento proprietário da AMD que conecta todos os CCDs ao IOD
+        dentro do mesmo pacote. É o canal de comunicação entre os núcleos
+        de processamento, a memória principal e os dispositivos de E/S.
+      </p>
+    </div>
+    <div class="card">
+      <h4>Como funciona</h4>
+      <ul>
+        <li>Cada CCD tem um link dedicado ao IOD</li>
+        <li>Todo acesso à RAM passa pelo IOD via esse link</li>
+        <li>Comunicação entre CCDs também passa pelo IOD</li>
+        <li>Frequência do Fabric escala com o clock de memória</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:0.7em;">
+    <h3>Caminho de um dado na memória</h3>
+    <div class="arch-diagram">
+      Núcleo (CCD)  →  cache L1 miss  →  cache L2 miss  →  cache L3 miss
+          ↓
+      Infinity Fabric  →  IOD  →  Controlador DDR5  →  DIMM (RAM)
+          ↓
+      dado retorna pelo mesmo caminho ao núcleo
+    </div>
+  </div>
+
+  <div class="highlight-box" style="margin-top:0.6em;">
+    <p>
+      O Infinity Fabric é a razão pela qual a arquitetura de chiplets funciona:
+      ele entrega largura de banda suficiente para que 12 CCDs compartilhem
+      os mesmos controladores de memória do IOD sem se tornarem um gargalo.
+    </p>
+  </div>
+  <p class="slide-source">Fonte: AnandTech — Threadripper 1950X Review (2017); WikiChip — Zen 4</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 6 — SMT: Multithreading Simultâneo
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>SMT — Multithreading Simultâneo</h2>
+  <h3>Mais trabalho por núcleo físico</h3>
+
+  <div class="card-grid cols-2">
+    <div class="card green">
+      <h4>O que é SMT</h4>
+      <ul>
+        <li>Cada núcleo físico executa <strong>2 threads ao mesmo tempo</strong></li>
+        <li>Enquanto uma thread espera (ex: cache miss), a outra usa a ULA</li>
+        <li>O sistema operacional enxerga o dobro de "núcleos lógicos"</li>
+        <li>Equivalente ao Hyper-Threading da Intel</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Resultado no 7995WX</h4>
+      <div style="text-align:center; margin:0.4em 0;">
+        <span style="font-size:2em; font-weight:800; color:#FF6B00;">96</span>
+        <span style="color:#aaa; font-size:0.9em;"> núcleos físicos</span>
+        <br/>
+        <span style="font-size:1.3em; color:#ccc;">×2 (SMT)</span>
+        <br/>
+        <span style="font-size:2em; font-weight:800; color:#81C784;">192</span>
+        <span style="color:#aaa; font-size:0.9em;"> threads visíveis ao SO</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight-box" style="margin-top:0.6em;">
+    <p>
+      Quando há um <em>miss</em> na cache, o núcleo precisa esperar ciclos
+      buscando o dado na RAM. O SMT aproveita esses ciclos ociosos colocando
+      outra thread para executar — maximizando o uso do datapath sem adicionar silício extra.
+    </p>
+  </div>
+
+  <div class="card-grid cols-3" style="margin-top:0.5em;">
+    <div class="card">
+      <h4>Ganho típico</h4>
+      <p>+20% a +30% de throughput em cargas paralelas</p>
+    </div>
+    <div class="card">
+      <h4>Custo</h4>
+      <p>Pequeno aumento de área de silício (+5% por núcleo)</p>
+    </div>
+    <div class="card">
+      <h4>Limitação</h4>
+      <p>Não substitui mais núcleos; compartilham a mesma ULA</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 7 — NUMA
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>NUMA — Acesso Não-Uniforme à Memória</h2>
+  <h3>O desafio de múltiplos dies compartilhando RAM</h3>
+
+  <div class="card-grid cols-2">
+    <div class="card red">
+      <h4>O problema</h4>
+      <ul>
+        <li>Em um processador com vários dies, nem todos ficam
+            <strong>igualmente perto</strong> dos controladores de memória</li>
+        <li>Quanto mais "longe" o dado está, mais ciclos o núcleo espera</li>
+        <li>Isso cria dois tipos de acesso: <strong>local</strong> (rápido) e <strong>remoto</strong> (lento)</li>
+      </ul>
+    </div>
+    <div class="card green">
+      <h4>A solução da AMD</h4>
+      <ul>
+        <li>A partir do Zen 2 (3ª gen), o IOD centraliza todos os controladores de memória</li>
+        <li>Todos os CCDs acessam a RAM pelo mesmo caminho (via Infinity Fabric → IOD)</li>
+        <li>Reduz as diferenças de latência entre os dies</li>
+        <li>BIOS oferece modo UMA (flat) ou NUMA (para software especializado)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="highlight-box" style="margin-top:0.5em; margin-bottom:0.5em;">
+    <p>
+      NUMA é, na prática, uma extensão da hierarquia de memória para múltiplos dies:
+      assim como a cache L1 é mais rápida que a L3, a memória "local" de um grupo de núcleos
+      é mais rápida do que a memória acessada por outro grupo. Latência impacta diretamente o throughput.
+    </p>
+  </div>
+
+  <div class="arch-diagram" style="margin-top:0.5em;">
+  Acesso LOCAL  (mesmo CCD):    ~80 ciclos   ← mais rápido
+  Acesso REMOTO (outro CCD):   ~160 ciclos   ← atravessa Infinity Fabric + IOD
+  Acesso RAM    (sem cache hit): ~300+ ciclos  ← pior caso
+  </div>
+  <p class="slide-source">Fonte: Tom's Hardware — Threadripper 2990WX Review; AMD NUMA Whitepaper</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 8 — Hierarquia de Memória no Threadripper
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>Hierarquia de Memória</h2>
+  <h3>Do registrador ao armazenamento — latências reais</h3>
+
+  <div class="card-grid cols-2">
+    <div>
+      <div class="arch-diagram">
+<span class="die-ccd">Registradores</span>      ~1 ciclo   | por núcleo
+<span class="die-ccd">Cache L1</span>           ~4 ciclos  | 32 KB/núcleo
+<span class="die-ccd">Cache L2</span>          ~12 ciclos  | 1 MB/núcleo
+<span class="die-iod">Cache L3 (no CCD)</span> ~50 ciclos  | 32 MB/CCD
+                                                           | 384 MB total (7995WX)
+<span class="die-bus">Infinity Fabric</span>   ~80 ciclos  | entre CCDs
+<span class="die-mem">RAM DDR5</span>         ~300 ciclos  | 8 canais × 96 GB
+<span style="color:#aaa">SSD NVMe (PCIe 5)</span>  milhões    | armazenamento
+      </div>
+    </div>
+    <div>
+      <div class="card blue">
+        <h4>Cache L3 gigante</h4>
+        <p>
+          O 7995WX possui <strong>384 MB de cache L3</strong> — cerca de 30× mais que um Ryzen 9 comum.
+          Isso mantém conjuntos de dados inteiros dentro da cache, evitando idas à RAM.
+        </p>
+      </div>
+      <div class="card green" style="margin-top:0.5em;">
+        <h4>8 canais de memória DDR5</h4>
+        <p>
+          A versão PRO tem 8 canais de memória simultâneos — o dobro de um desktop comum.
+          Isso aumenta a <strong>largura de banda</strong> disponível proporcional ao número de núcleos.
+        </p>
+      </div>
+      <div class="card" style="margin-top:0.5em;">
+        <h4>Por que isso importa?</h4>
+        <p>
+          Com 96 núcleos pedindo dados ao mesmo tempo, um único canal de memória
+          criaria um gargalo enorme. Os 8 canais distribuem essa carga.
+        </p>
+      </div>
+    </div>
+  </div>
+  <p class="slide-source">Fonte: AMD Threadripper PRO 7995WX — TechPowerUp CPU Specs</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 9 — Desempenho (Speedup / Lei de Amdahl)
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>Desempenho — Speedup Real</h2>
+  <h3>Resultados em benchmarks de workstation</h3>
+
+  <div class="card-grid cols-2">
+    <div class="card red">
+      <h4>Limite do paralelismo</h4>
+      <p>
+        Nem toda tarefa escala com o número de núcleos.
+        Jogos, por exemplo, dependem de poucos threads rápidos —
+        o Threadripper não é vantajoso nesse cenário.
+      </p>
+    </div>
+    <div class="card green">
+      <h4>Quando o Threadripper brilha</h4>
+      <p>
+        Aplicações onde <strong>quase 100% do trabalho é paralelizável</strong>
+        (renderização 3D, compilação, simulações) aproveitam diretamente
+        cada núcleo adicional — o ganho é próximo do linear.
+      </p>
+    </div>
+  </div>
+
+  <div style="margin-top:0.7em;">
+    <h3>Exemplo real — Blender Cycles (renderização 3D)</h3>
+    <table class="compare-table">
+      <thead>
+        <tr><th>Processador</th><th>Núcleos</th><th>Tempo de render</th><th>Speedup vs 3990X</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Threadripper 3990X</td><td>64</td><td>~120 s</td><td>1,0×</td></tr>
+        <tr class="highlight-row"><td>Threadripper PRO 7995WX</td><td>96</td><td>~63 s</td><td>~1,9×</td></tr>
+        <tr><td>Ryzen 9 9950X</td><td>16</td><td>~480 s</td><td>0,25×</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="highlight-box" style="margin-top:0.5em;">
+    <p>
+      Renderização é um problema <strong>embaraçosamente paralelo</strong>: cada pixel pode ser
+      calculado independentemente. Cada núcleo extra contribui diretamente para reduzir o tempo —
+      o caso ideal previsto pela Lei de Amdahl.
+    </p>
+  </div>
+  <p class="slide-source">Fonte: Puget Systems — Threadripper PRO 7995WX Content Creation Review (2023)</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 10 — Casos de Uso
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>Para que se usa o Threadripper?</h2>
+
+  <div class="card-grid cols-3">
+    <div class="card">
+      <h4>Renderização 3D</h4>
+      <ul>
+        <li>Blender, V-Ray, Arnold</li>
+        <li>Cada núcleo processa uma região da imagem</li>
+        <li>Paralelismo quase perfeito</li>
+      </ul>
+    </div>
+    <div class="card blue">
+      <h4>Edição de Vídeo</h4>
+      <ul>
+        <li>DaVinci Resolve, Premiere Pro</li>
+        <li>Exportação, codificação e correção de cor</li>
+        <li>Múltiplos streams simultâneos</li>
+      </ul>
+    </div>
+    <div class="card green">
+      <h4>Simulações Científicas</h4>
+      <ul>
+        <li>Dinâmica de fluidos (CFD)</li>
+        <li>Simulação molecular</li>
+        <li>Software HPC NUMA-aware</li>
+      </ul>
+    </div>
+    <div class="card red">
+      <h4>Compilação de Software</h4>
+      <ul>
+        <li><code>make -j96</code> usa todos os núcleos</li>
+        <li>Projetos grandes como kernel Linux</li>
+        <li>Redução de horas para minutos</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Efeitos Visuais (VFX)</h4>
+      <ul>
+        <li>Houdini, Nuke</li>
+        <li>Simulações de partículas e física</li>
+        <li>Composição de múltiplas camadas</li>
+      </ul>
+    </div>
+    <div class="card blue">
+      <h4>IA / Data Science</h4>
+      <ul>
+        <li>Pré-processamento de datasets grandes</li>
+        <li>8 canais DDR5 = alta largura de banda</li>
+        <li>Inference de modelos grandes em CPU</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="highlight-box" style="margin-top:0.6em;">
+    <p>
+      O ponto comum: todas são tarefas onde o trabalho pode ser dividido em
+      <strong>muitas partes independentes</strong> que rodam ao mesmo tempo —
+      exatamente o que justifica ter 96 núcleos.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 11 — Especificações principais
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>Especificações em Destaque</h2>
+  <h3>Threadripper PRO 7995WX — topo de linha (Zen 4 / 5nm)</h3>
+
+  <div class="spec-grid" style="margin-bottom:0.7em;">
+    <div class="spec-pill"><span class="val">96</span><span class="lbl">Núcleos físicos</span></div>
+    <div class="spec-pill"><span class="val">192</span><span class="lbl">Threads (SMT 2×)</span></div>
+    <div class="spec-pill"><span class="val">384 MB</span><span class="lbl">Cache L3 total</span></div>
+    <div class="spec-pill"><span class="val">5,1 GHz</span><span class="lbl">Boost máximo</span></div>
+    <div class="spec-pill"><span class="val">8 canais</span><span class="lbl">Memória DDR5</span></div>
+    <div class="spec-pill"><span class="val">128 pistas</span><span class="lbl">PCIe 5.0</span></div>
+  </div>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Geração</th>
+        <th>Modelo flagship</th>
+        <th>Núcleos/Threads</th>
+        <th>Cache L3</th>
+        <th>Mem.</th>
+        <th>PCIe</th>
+        <th>TDP</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1ª (2017)</td><td>1950X</td><td>16 / 32</td><td>32 MB</td><td>4-ch DDR4</td><td>64 (3.0)</td><td>180W</td></tr>
+      <tr><td>2ª (2018)</td><td>2990WX</td><td>32 / 64</td><td>64 MB</td><td>4-ch DDR4</td><td>64 (3.0)</td><td>250W</td></tr>
+      <tr><td>3ª (2019)</td><td>3990X</td><td>64 / 128</td><td>256 MB</td><td>4-ch DDR4</td><td>88 (4.0)</td><td>280W</td></tr>
+      <tr><td>PRO 5ª (2022)</td><td>5995WX</td><td>64 / 128</td><td>256 MB</td><td>8-ch DDR4</td><td>128 (4.0)</td><td>280W</td></tr>
+      <tr class="highlight-row"><td>PRO 7ª (2023)</td><td>7995WX</td><td>96 / 192</td><td>384 MB</td><td>8-ch DDR5</td><td>128 (5.0)</td><td>350W</td></tr>
+    </tbody>
+  </table>
+  <p class="slide-source">Fonte: AMD ARK; TechPowerUp CPU-DB; AnandTech</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 12 — Threadripper por dentro
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>Threadripper por dentro</h2>
+  <h3>Como os componentes se relacionam</h3>
+
+  <div class="card-grid cols-2">
+    <div class="card">
+      <h4>Datapath e ULA</h4>
+      <p>
+        Cada núcleo possui seu próprio datapath completo:
+        registradores, ULA, unidade de controle e unidade de ponto flutuante.
+        O SMT permite que dois fluxos de instruções compartilhem esse datapath simultaneamente.
+      </p>
+    </div>
+    <div class="card blue">
+      <h4>Hierarquia de Memória</h4>
+      <p>
+        L1 → L2 → L3 (por CCD) → Infinity Fabric → RAM → NVMe.
+        O princípio da localidade temporal e espacial é ainda mais crítico
+        com 96 núcleos pedindo dados ao mesmo tempo.
+      </p>
+    </div>
+    <div class="card green">
+      <h4>Clock e Frequência</h4>
+      <p>
+        O Threadripper opera a frequências mais baixas (2,5 GHz base) que
+        um Ryzen comum (4,7 GHz base) — o foco não é no ciclo individual,
+        mas em executar centenas de threads em paralelo para maior throughput total.
+      </p>
+    </div>
+    <div class="card red">
+      <h4>Limite do paralelismo</h4>
+      <p>
+        O ganho com mais núcleos tem teto: se parte do programa não pode ser paralelizada,
+        os núcleos adicionais ficam ociosos. Por isso o Threadripper domina em renderização,
+        mas não em jogos (poucos threads, alta frequência).
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 13 — Conclusão
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>Conclusão</h2>
+
+  <div class="card-grid cols-2" style="margin-bottom:0.6em;">
+    <div class="card green">
+      <h4>O que o Threadripper representa</h4>
+      <ul>
+        <li>Limite do que é possível em um único socket de workstation</li>
+        <li>Arquitetura de chiplets superou a barreira física dos processadores monolíticos</li>
+        <li>Cache L3 de 384 MB e 8 canais DDR5 acompanham a escala dos 96 núcleos</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Pontos-chave</h4>
+      <ul>
+        <li>Multiprocessamento eficiente exige hierarquia de memória bem projetada</li>
+        <li>SMT extrai mais trabalho do mesmo silício aproveitando ciclos ociosos</li>
+        <li>O ganho real depende do grau de paralelismo da aplicação</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <p>
+      O AMD Ryzen Threadripper PRO 7995WX representa o estado da arte em processamento
+      paralelo para workstation: <strong>96 núcleos físicos</strong>, <strong>192 threads</strong>,
+      <strong>384 MB de cache L3</strong> e <strong>8 canais DDR5</strong>.
+    </p>
+  </div>
+
+  <div class="center" style="margin-top:0.8em;">
+    <span class="amd-logo" style="font-size:1.4em;">AMD</span>
+    <span style="color:#aaa; font-size:0.8em; margin-left:0.5em;">Ryzen Threadripper — Advancing the frontier of parallel computing</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 15 — Referências
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>Referências</h2>
+
+  <div style="font-size:0.62em; color:#ccc; line-height:2.0;">
+    <p><span class="orange">[1]</span> AMD Inc. <em>Ryzen Threadripper Processors for Desktop Workstations.</em><br>
+      Disponível em: <code>https://www.amd.com/en/products/processors/workstations/ryzen-threadripper.html</code></p>
+
+    <p><span class="orange">[2]</span> Cutress, I.; Tallis, B. <em>The AMD Ryzen Threadripper 1950X and 1920X Review.</em>
+      AnandTech, 2017.<br>
+      Disponível em: <code>https://www.anandtech.com/show/11697/the-amd-ryzen-threadripper-1950x-and-1920x-review</code></p>
+
+    <p><span class="orange">[3]</span> Alcorn, P. <em>AMD Threadripper Pro 5995WX Review.</em>
+      Tom's Hardware, 2022.<br>
+      Disponível em: <code>https://www.tomshardware.com/reviews/amd-threadripper-pro-5995wx-5975wx-cpu-review</code></p>
+
+    <p><span class="orange">[4]</span> Vatto, A. <em>Ryzen Threadripper PRO 7995WX — CPU Specifications.</em>
+      TechPowerUp CPU-DB, 2023.<br>
+      Disponível em: <code>https://www.techpowerup.com/cpu-specs/ryzen-threadripper-pro-7995wx.c3301</code></p>
+
+    <p><span class="orange">[5]</span> Ramseyer, M. <em>AMD Ryzen Threadripper PRO 7000 WX Series — Content Creation Review.</em>
+      Puget Systems, 2023.<br>
+      Disponível em: <code>https://www.pugetsystems.com/labs/articles/amd-ryzen-threadripper-pro-7000-wx-series-content-creation-review/</code></p>
+
+    <p><span class="orange">[6]</span> Wikipedia contributors. <em>Ryzen Threadripper.</em>
+      Wikipedia, The Free Encyclopedia.<br>
+      Disponível em: <code>https://en.wikipedia.org/wiki/Ryzen_Threadripper</code></p>
+
+    <p><span class="orange">[7]</span> Patterson, D.; Hennessy, J. <em>Computer Organization and Design.</em>
+      5ª ed. Morgan Kaufmann, 2014. (base da disciplina)</p>
+  </div>
+</section>
+
+</div><!-- /slides -->
+</div><!-- /reveal -->
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    progress: true,
+    controls: true,
+    transition: 'slide',
+    transitionSpeed: 'fast',
+    backgroundTransition: 'fade',
+    width: 1100,
+    height: 700,
+    margin: 0.04,
+    minScale: 0.2,
+    maxScale: 2.0,
+    plugins: []
+  });
+</script>
+</body>
+</html>
