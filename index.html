@@ -346,15 +346,22 @@
     </li>
     <li>
       <strong>2023 — 7ª Geração / PRO 7000WX (Zen 4 / 5nm)</strong>
-      — Socket sTR5. Flagship PRO: <em>7995WX</em> com <strong>96 núcleos / 192 threads</strong>,
+      — Socket sTR5. Flagship PRO: <em>7995WX</em> com 96 núcleos / 192 threads,
       384 MB L3, PCIe 5.0, DDR5 8 canais.
+    </li>
+    <li>
+      <strong>2025 — 9ª Geração / PRO 9000WX (Zen 5 / 4nm) — atual</strong>
+      — Socket sTR5. Flagship PRO: <em>9995WX</em> com <strong>96 núcleos / 192 threads</strong>,
+      384 MB L3, boost de 5,4 GHz, DDR5-6400 8 canais, 128 pistas PCIe 5.0.
+      HEDT: <em>9980X</em> com 64 núcleos na plataforma TRX50.
     </li>
   </ul>
 
   <div class="highlight-box" style="margin-top:0.7em;">
     <p>
-      Em 6 anos, o Threadripper passou de <strong>16 para 96 núcleos</strong> — um aumento de 6×
-      impulsionado pela evolução da litografia (14nm → 5nm) e pela arquitetura de chiplets.
+      Em 8 anos, o Threadripper passou de <strong>16 para 96 núcleos</strong> — um aumento de 6×
+      impulsionado pela evolução da litografia (14nm → 4nm) e pela arquitetura de chiplets.
+      Não houve geração 8000: AMD pulou diretamente de Zen 4 para Zen 5.
     </p>
   </div>
   <p class="slide-source">Fonte: Wikipedia — Ryzen Threadripper; AMD ARK</p>
@@ -729,14 +736,14 @@
 ════════════════════════════════════════════════════════ -->
 <section>
   <h2>Especificações em Destaque</h2>
-  <h3>Threadripper PRO 7995WX — topo de linha (Zen 4 / 5nm)</h3>
+  <h3>Threadripper PRO 9995WX — topo de linha atual (Zen 5 / 4nm)</h3>
 
-  <div class="spec-grid" style="margin-bottom:0.7em;">
+  <div class="spec-grid" style="margin-bottom:0.6em;">
     <div class="spec-pill"><span class="val">96</span><span class="lbl">Núcleos físicos</span></div>
     <div class="spec-pill"><span class="val">192</span><span class="lbl">Threads (SMT 2×)</span></div>
     <div class="spec-pill"><span class="val">384 MB</span><span class="lbl">Cache L3 total</span></div>
-    <div class="spec-pill"><span class="val">5,1 GHz</span><span class="lbl">Boost máximo</span></div>
-    <div class="spec-pill"><span class="val">8 canais</span><span class="lbl">Memória DDR5</span></div>
+    <div class="spec-pill"><span class="val">5,4 GHz</span><span class="lbl">Boost máximo</span></div>
+    <div class="spec-pill"><span class="val">8 canais</span><span class="lbl">DDR5-6400</span></div>
     <div class="spec-pill"><span class="val">128 pistas</span><span class="lbl">PCIe 5.0</span></div>
   </div>
 
@@ -757,14 +764,65 @@
       <tr><td>2ª (2018)</td><td>2990WX</td><td>32 / 64</td><td>64 MB</td><td>4-ch DDR4</td><td>64 (3.0)</td><td>250W</td></tr>
       <tr><td>3ª (2019)</td><td>3990X</td><td>64 / 128</td><td>256 MB</td><td>4-ch DDR4</td><td>88 (4.0)</td><td>280W</td></tr>
       <tr><td>PRO 5ª (2022)</td><td>5995WX</td><td>64 / 128</td><td>256 MB</td><td>8-ch DDR4</td><td>128 (4.0)</td><td>280W</td></tr>
-      <tr class="highlight-row"><td>PRO 7ª (2023)</td><td>7995WX</td><td>96 / 192</td><td>384 MB</td><td>8-ch DDR5</td><td>128 (5.0)</td><td>350W</td></tr>
+      <tr><td>PRO 7ª (2023)</td><td>7995WX</td><td>96 / 192</td><td>384 MB</td><td>8-ch DDR5</td><td>128 (5.0)</td><td>350W</td></tr>
+      <tr class="highlight-row"><td>PRO 9ª (2025)</td><td>9995WX</td><td>96 / 192</td><td>384 MB</td><td>8-ch DDR5-6400</td><td>128 (5.0)</td><td>350W</td></tr>
     </tbody>
   </table>
-  <p class="slide-source">Fonte: AMD ARK; TechPowerUp CPU-DB; AnandTech</p>
+  <p class="slide-source">Fonte: AMD Blog (jul. 2025); Tom's Hardware; ServeTheHome; TechPowerUp CPU-DB</p>
 </section>
 
 <!-- ═══════════════════════════════════════════════════════
-     SLIDE 12 — Threadripper por dentro
+     SLIDE 12 — Zen 5: o que mudou
+════════════════════════════════════════════════════════ -->
+<section>
+  <h2>Zen 5 — O que mudou na 9ª Geração</h2>
+  <h3>Principais melhorias arquiteturais sobre o Zen 4</h3>
+
+  <div class="card-grid cols-2">
+    <div class="card green">
+      <h4>Ganho de IPC</h4>
+      <p>
+        A AMD reporta <strong>+16% de IPC médio</strong> sobre o Zen 4 em cargas gerais,
+        chegando a +25% em benchmarks de IA e ML. O boost máximo sobe de 5,1 GHz para
+        <strong>5,4 GHz</strong> no 9995WX.
+      </p>
+    </div>
+    <div class="card blue">
+      <h4>Front-end mais largo</h4>
+      <p>
+        O decodificador passou de <strong>4-wide para 8-wide</strong> — consegue buscar e
+        decodificar o dobro de instruções por ciclo. O retire também subiu de 6 para 8 instruções/ciclo.
+      </p>
+    </div>
+    <div class="card">
+      <h4>AVX-512 nativo</h4>
+      <p>
+        No Zen 4, as instruções AVX-512 eram executadas em 256 bits (dois ciclos).
+        No Zen 5, o caminho é nativo de <strong>512 bits em um único ciclo</strong> —
+        ganho direto em renderização, simulação e IA.
+      </p>
+    </div>
+    <div class="card red">
+      <h4>Cache L1 maior</h4>
+      <p>
+        Cache L1 de dados cresceu de 32 KB (8-way) para <strong>48 KB (12-way)</strong>,
+        reduzindo misses na camada mais próxima do núcleo e diminuindo a latência média
+        de acesso à L3 em ~3,5 ciclos.
+      </p>
+    </div>
+  </div>
+
+  <div class="highlight-box" style="margin-top:0.5em;">
+    <p>
+      O socket <strong>sTR5</strong> é mantido: placas TRX50 existentes suportam os novos chips
+      via atualização de BIOS. A AMD pulou a geração 8000 — foi direto de Zen 4 para Zen 5.
+    </p>
+  </div>
+  <p class="slide-source">Fonte: AMD Blog jul. 2025; TechPowerUp — Zen 5 Architecture Deep Dive; Tom's Hardware</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SLIDE 13 — Threadripper por dentro
 ════════════════════════════════════════════════════════ -->
 <section>
   <h2>Threadripper por dentro</h2>
@@ -833,9 +891,9 @@
 
   <div class="highlight-box">
     <p>
-      O AMD Ryzen Threadripper PRO 7995WX representa o estado da arte em processamento
-      paralelo para workstation: <strong>96 núcleos físicos</strong>, <strong>192 threads</strong>,
-      <strong>384 MB de cache L3</strong> e <strong>8 canais DDR5</strong>.
+      O AMD Ryzen Threadripper PRO 9995WX representa o estado da arte atual em processamento
+      paralelo para workstation: <strong>96 núcleos Zen 5</strong>, <strong>192 threads</strong>,
+      <strong>384 MB de cache L3</strong>, <strong>8 canais DDR5-6400</strong> e boost de <strong>5,4 GHz</strong>.
     </p>
   </div>
 
@@ -875,8 +933,22 @@
       Wikipedia, The Free Encyclopedia.<br>
       Disponível em: <code>https://en.wikipedia.org/wiki/Ryzen_Threadripper</code></p>
 
-    <p><span class="orange">[7]</span> Patterson, D.; Hennessy, J. <em>Computer Organization and Design.</em>
-      5ª ed. Morgan Kaufmann, 2014. (base da disciplina)</p>
+    <p><span class="orange">[7]</span> AMD Inc. <em>AMD Introduces New Zen 5-Based Ryzen Threadripper PRO 9000WX Series.</em>
+      AMD Blog, julho de 2025.<br>
+      Disponível em: <code>https://www.amd.com/en/blogs/2025/amd-introduces-new-zen-5-based-ryzen-threadripper-pro.html</code></p>
+
+    <p><span class="orange">[8]</span> AMD Inc. <em>Designed to Create, Built to Inspire — AMD Introduces Threadripper 9000 HEDT.</em>
+      AMD Blog, julho de 2025.<br>
+      Disponível em: <code>https://www.amd.com/en/blogs/2025/designed-to-create-built-to-inspire-amd-introduces-new.html</code></p>
+
+    <p><span class="orange">[9]</span> Tom's Hardware. <em>AMD Threadripper PRO 9000WX Series Launch — Pricing and Specs.</em> 2025.<br>
+      Disponível em: <code>https://www.tomshardware.com/pc-components/cpus/amd-launches-threadripper-pro-9000-wx-series-cpus</code></p>
+
+    <p><span class="orange">[10]</span> TechPowerUp. <em>AMD Zen 5 Architecture Deep Dive.</em> 2025.<br>
+      Disponível em: <code>https://www.techpowerup.com/review/amd-zen-5-technical-deep-dive/</code></p>
+
+    <p><span class="orange">[11]</span> Patterson, D.; Hennessy, J. <em>Computer Organization and Design.</em>
+      5ª ed. Morgan Kaufmann, 2014.</p>
   </div>
 </section>
 
